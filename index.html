@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <title>Lando Optimizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f2f2f7; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+        .ios-card { background: white; border-radius: 12px; margin: 20px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .ios-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 0.5px solid #c6c6c8; }
+        .ios-item:last-child { border-bottom: none; }
+        .switch { position: relative; width: 51px; height: 31px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #e9e9eb; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 27px; width: 27px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #34c759; }
+        input:checked + .slider:before { transform: translateX(20px); }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <header class="pt-14 px-5 pb-2">
+        <h1 class="text-3xl font-bold text-black">Lando Optimizer</h1>
+        <p class="text-gray-500 text-sm mt-1">
+            <span id="dot" class="status-dot bg-red-500"></span>
+            System: <span id="statusText">System Offline</span>
+        </p>
+    </header>
+
+    <div class="ios-card">
+        <div class="ios-item">
+            <p class="text-lg">Antiban Protection</p>
+            <label class="switch">
+                <input type="checkbox" id="antiban">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <script>
+        // Using the IP from your terminal in image_e12836.jpg
+        const laptopIP = "http://192.168.50.239:5000";
+
+        function updateUI(online) {
+            document.getElementById('statusText').innerText = online ? "Cloud Ready" : "System Offline";
+            const dot = document.getElementById('dot');
+            dot.className = online ? "status-dot bg-green-500" : "status-dot bg-red-500";
+        }
+
+        async function checkConnection() {
+            try {
+                // Testing the link
+                const res = await fetch(laptopIP + "/", { mode: 'cors' });
+                if (res.ok) updateUI(true);
+            } catch (e) {
+                updateUI(false);
+            }
+        }
+
+        document.getElementById('antiban').addEventListener('change', async (e) => {
+            const endpoint = e.target.checked ? "/start_antiban" : "/stop_antiban";
+            try {
+                await fetch(laptopIP + endpoint, { mode: 'cors' });
+            } catch (err) {
+                alert("Connection lost - Ensure Laptop is on same Wi-Fi");
+                e.target.checked = !e.target.checked;
+            }
+        });
+
+        // Auto-check every 5 seconds
+        setInterval(checkConnection, 5000);
+        checkConnection();
+    </script>
+</body>
+</html>

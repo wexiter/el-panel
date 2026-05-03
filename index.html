@@ -24,13 +24,16 @@
         <h1 class="text-3xl font-bold text-black">Lando Optimizer</h1>
         <p class="text-gray-500 text-sm mt-1">
             <span id="dot" class="status-dot bg-red-500"></span>
-            System: <span id="statusText">System Offline</span>
+            System: <span id="statusText">Connecting...</span>
         </p>
     </header>
 
     <div class="ios-card">
         <div class="ios-item">
-            <p class="text-lg">Antiban Protection</p>
+            <div>
+                <p class="text-lg font-medium">Antiban Protection</p>
+                <p class="text-xs text-gray-400">Filtering CheckHack Traffic</p>
+            </div>
             <label class="switch">
                 <input type="checkbox" id="antiban">
                 <span class="slider"></span>
@@ -38,9 +41,15 @@
         </div>
     </div>
 
+    <div class="px-4">
+        <button onclick="checkConnection()" class="w-full py-3 bg-blue-500 text-white rounded-xl font-semibold active:opacity-70">
+            Retry Connection
+        </button>
+    </div>
+
     <script>
-        // Using the IP from your terminal in image_e12836.jpg
-        const laptopIP = "http://192.168.50.239:5000";
+        // Updated to your ngrok URL from image_e0adc5.jpg
+        const laptopIP = "https://mournful-affirm-gigabyte.ngrok-free.dev";
 
         function updateUI(online) {
             document.getElementById('statusText').innerText = online ? "Cloud Ready" : "System Offline";
@@ -50,26 +59,32 @@
 
         async function checkConnection() {
             try {
-                // Testing the link
+                // Testing the / route we saw in your bridge terminal
                 const res = await fetch(laptopIP + "/", { mode: 'cors' });
-                if (res.ok) updateUI(true);
+                if (res.ok) {
+                    updateUI(true);
+                } else {
+                    updateUI(false);
+                }
             } catch (e) {
                 updateUI(false);
+                console.log("Connection Error:", e);
             }
         }
 
         document.getElementById('antiban').addEventListener('change', async (e) => {
             const endpoint = e.target.checked ? "/start_antiban" : "/stop_antiban";
             try {
-                await fetch(laptopIP + endpoint, { mode: 'cors' });
+                const response = await fetch(laptopIP + endpoint, { mode: 'cors' });
+                if (!response.ok) throw new Error("Server Error");
             } catch (err) {
-                alert("Connection lost - Ensure Laptop is on same Wi-Fi");
+                alert("Connection lost - Check bridge.py on laptop");
                 e.target.checked = !e.target.checked;
             }
         });
 
-        // Auto-check every 5 seconds
-        setInterval(checkConnection, 5000);
+        // Check connection every 10 seconds
+        setInterval(checkConnection, 10000);
         checkConnection();
     </script>
 </body>
